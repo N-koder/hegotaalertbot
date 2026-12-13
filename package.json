@@ -1,0 +1,9 @@
+{
+  "name": "hegota-mascot-tracker",
+  "version": "1.0.0",
+  "description": "Live local web dashboard for tracking Ethereum Magicians threads (default: Mascot needed for Hegotá upgrade).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

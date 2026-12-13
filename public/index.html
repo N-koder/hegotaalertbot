@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hegotá Mascot Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Ethereum Magicians Live Monitor</div>
+        <h1 id="threadTitle">Mascot needed for Hegotá upgrade</h1>
+        <div class="meta-row">
+          <a id="threadLink" href="https://ethereum-magicians.org/t/mascot-needed-for-hegota-upgrade/28327" target="_blank" rel="noopener noreferrer">
+            Open original thread ↗
+          </a>
+          <span class="dot">•</span>
+          <span id="lastChecked">Checking...</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="topic-box">
+          <input id="topicInput" type="text" placeholder="Topic ID or URL (default: 28327)" value="28327" />
+          <button id="loadTopicBtn" class="btn btn-secondary">Track</button>
+        </div>
+        <select id="autoRefreshSelect" aria-label="Auto refresh interval">
+          <option value="0">Auto: Off</option>
+          <option value="60000">Auto: 1 min</option>
+          <option value="300000" selected>Auto: 5 min</option>
+          <option value="900000">Auto: 15 min</option>
+        </select>
+        <button id="refreshBtn" class="btn btn-primary">Refresh Now</button>
+      </div>
+    </header>
+
+    <div id="changeBanner" class="banner hidden"></div>
+
+    <section class="kpis">
+      <article class="kpi-card">
+        <div class="kpi-label">Official Candidates</div>
+        <div class="kpi-value" id="kpiCandidates">—</div>
+        <div class="kpi-sub" id="kpiCandidateEmojis">From Post #1 wiki table</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Total Posts</div>
+        <div class="kpi-value" id="kpiPosts">—</div>
+        <div class="kpi-sub" id="kpiLastPost">Last reply: —</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Post #1 Wiki Version</div>
+        <div class="kpi-value" id="kpiWiki">—</div>
+        <div class="kpi-sub" id="kpiWikiUpdated">Updated: —</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Official EIP-8066 Polls</div>
+        <div class="kpi-value" id="kpiPolls">—</div>
+        <div class="kpi-sub" id="kpiPollsSub">Waiting for vote</div>
+      </article>
+    </section>
+
+    <section class="panel" id="telegramPanel">
+      <div class="panel-header">
+        <h2>Telegram Alerts &amp; Bot</h2>
+        <span class="badge" id="tgStatusBadge">Not configured</span>
+      </div>
+      <div class="tg-grid">
+        <div class="tg-field">
+          <label for="tgTokenInput">Bot Token (from @BotFather)</label>
+          <input id="tgTokenInput" type="password" placeholder="Paste bot token (leave blank to keep saved)" />
+        </div>
+        <div class="tg-field">
+          <label for="tgChatIdInput">Admin Chat ID (alerts &amp; user activity sent here)</label>
+          <div class="tg-chat-row">
+            <input id="tgChatIdInput" type="text" placeholder="e.g. 123456789" />
+            <button id="tgDetectBtn" class="btn btn-secondary" type="button">Detect Chat ID</button>
+          </div>
+        </div>
+      </div>
+      <div class="tg-actions">
+        <label class="checkbox-label">
+          <input id="tgEnabledCheck" type="checkbox" checked />
+          <span>Send automatic alerts on changes</span>
+        </label>
+        <label class="checkbox-label">
+          <span>Bot check speed:</span>
+          <select id="tgIntervalSelect" aria-label="Background check interval">
+            <option value="30">Every 30 sec</option>
+            <option value="60" selected>Every 1 min</option>
+            <option value="120">Every 2 min</option>
+            <option value="300">Every 5 min</option>
+          </select>
+        </label>
+        <label class="checkbox-label">
+          <input id="tgCommandsCheck" type="checkbox" checked />
+          <span>Enable bot commands (<code>/status</code>, <code>/check</code>, <code>/start</code>, admin <code>/users</code>)</span>
+        </label>
+        <div class="tg-buttons">
+          <button id="tgSaveBtn" class="btn btn-primary" type="button">Save Telegram Settings</button>
+          <button id="tgTestBtn" class="btn btn-secondary" type="button">Send Test Alert</button>
+        </div>
+      </div>
+      <div id="tgFeedback" class="muted tg-feedback">
+        Tip: Create a bot via @BotFather, paste the token above, send <code>/start</code> to your bot in Telegram, then click <strong>Detect Chat ID</strong>.
+      </div>
+      <div class="tg-users-wrap">
+        <div class="tg-users-head">
+          <strong>Bot Users</strong>
+          <span class="badge" id="tgUsersBadge">0 users</span>
+        </div>
+        <div id="tgUsersList" class="tg-users-list muted">No Telegram users recorded yet.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="pollsPanel">
+      <div class="panel-header">
+        <h2>Official Polls</h2>
+        <span class="badge" id="pollStatusBadge">None open</span>
+      </div>
+      <div id="pollsContainer" class="polls-empty">
+        No official poll has been opened in this thread yet. As soon as one appears, live vote counts will show here.
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Candidates &amp; Contenders</h2>
+        <span class="muted">Official shortlist comes from Post #1 wiki</span>
+      </div>
+      <div id="contendersGrid" class="contenders-grid"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Thread Timeline</h2>
+          <div class="tabs">
+            <button class="tab active" data-filter="all">All</button>
+            <button class="tab" data-filter="organizer">Organizer / Wiki</button>
+            <button class="tab" data-filter="liked">Liked (1+)</button>
+          </div>
+        </div>
+        <div id="postsList" class="posts-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Check History</h2>
+          <span class="muted">Saved locally</span>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
